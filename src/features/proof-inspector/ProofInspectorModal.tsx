@@ -330,7 +330,14 @@ export function ProofInspectorModal({
                     ) : (
                       /* RECORD FOUND & DETAILED SECTIONS */
                       <div className="space-y-4">
-                        {/* Security Alert: Sensitive payload notice */}
+                        {/*
+                         * SAFETY — Diagnostic Mode banner.
+                         * This banner must remain visible whenever a proof record is displayed.
+                         * Its purpose is to remind users (and prevent contributors from accidentally
+                         * surfacing) that the full message body is NOT shown here. The "Open Message"
+                         * CTA in the footer is the only safe path to view and decrypt message content.
+                         * Do not remove or hide this banner without a security review.
+                         */}
                         <div className="flex items-start gap-2.5 rounded-lg bg-white/[0.02] border border-white/[0.04] p-3 text-xs text-muted-foreground leading-normal">
                           <Info className="h-3.5 w-3.5 text-[oklch(0.85_0.005_270)] shrink-0 mt-0.5" />
                           <p>
@@ -499,7 +506,12 @@ export function ProofInspectorModal({
                           </div>
                         </div>
 
-                        {/* Diagnostic JSON Copy report */}
+                        {/*
+                         * SAFETY — clipboard payload.
+                         * `email: undefined` strips the full Email object (body, attachments, etc.)
+                         * from the copied JSON. This exclusion is intentional and must be preserved.
+                         * Never add `email` back or spread `selectedRecord` without the exclusion.
+                         */}
                         <button
                           onClick={() =>
                             copyToClipboard(

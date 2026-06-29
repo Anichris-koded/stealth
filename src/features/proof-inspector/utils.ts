@@ -1,10 +1,24 @@
 import type { Email } from "@/components/mail/data";
 
+/**
+ * DEMO DATA ONLY — no field in this interface represents live blockchain state.
+ * Every hash, address, and identifier is deterministically fabricated from the
+ * email's `id` string. See `generateMockProofRecords` below.
+ *
+ * PRIVACY NOTE: The `email` field holds the full Email object and must NOT be
+ * included in any clipboard payload or shareable output. The copy action in
+ * ProofInspectorModal.tsx explicitly sets `email: undefined` before serialising.
+ * Do not change that exclusion without a security review.
+ */
 export interface MockProofRecord {
   emailId: string;
+  /** Fake hex hash seeded from email.id — not a real SHA-256 digest. */
   messageHash: string;
+  /** Fake hex hash seeded from email.id — not a real Stellar payment hash. */
   paymentHash: string;
+  /** UUID-shaped string seeded from email.id — not a real relay diagnostic ID. */
   diagnosticId: string;
+  /** CB-prefixed address seeded from email.id — not a real Soroban contract. */
   contractAddress: string;
   relayNode: string;
   latency: string;
@@ -14,6 +28,7 @@ export interface MockProofRecord {
   postageAmount: string;
   postageStatus: "pending" | "settled" | "refunded";
   senderRule: "allow" | "block" | "default";
+  /** Full Email object — EXCLUDED from clipboard output (set to undefined before serialising). */
   email: Email;
 }
 
@@ -24,6 +39,10 @@ export type ValidationResult =
   | { type: null };
 
 export function generateMockProofRecords(emails: Email[]): MockProofRecord[] {
+  // SAFETY: All values produced here are synthetic demo data derived from the
+  // Email fixture arrays in src/components/mail/data.ts. This function never
+  // calls any network, wallet, or cryptographic API. Do not replace the
+  // padding/seeding logic with real key material or live API calls.
   return emails.map((email) => {
     const messageHash = `0x${email.id.repeat(16).padEnd(64, "a")}d8c7e9`;
     const paymentHash = `0x${(email.id + "pay").repeat(12).padEnd(64, "b")}f12a3d`;
